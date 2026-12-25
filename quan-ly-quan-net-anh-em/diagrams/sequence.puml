@@ -1,0 +1,59 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+autonumber
+
+participant "Màn hình đặt món\n(máy trạm)" as UI
+participant "Hệ thống" as HT
+database "CSDL\n(đơn, kho, hóa đơn)" as DB
+actor "Nhân viên quầy" as NV
+actor "Bếp / Pha chế" as BEP
+
+== 1. Xem thực đơn ==
+UI -> HT : Lấy thực đơn (mã máy)
+HT -> DB : Truy vấn món và tồn kho
+DB --> HT : Danh sách món
+HT --> UI : Thực đơn (món hết hàng bị ẩn / báo "Hết hàng")
+
+== 2. Đặt món ==
+UI -> HT : Tạo đơn (mã máy, món, số lượng)
+HT -> DB : Kiểm tra tồn kho
+alt Đủ hàng
+  HT -> DB : Lưu đơn (trạng thái "Chờ xác nhận",\nmáy, thời điểm, đơn giá)
+  HT --> UI : Gửi đơn thành công, hiển thị "Chờ xác nhận"
+  HT -> NV : Thông báo đơn mới\n(máy, món, số lượng, đơn giá, thời điểm)
+
+  == 3. Xác nhận đơn ==
+  alt Nhân viên xác nhận
+    NV -> HT : Xác nhận đơn
+    HT -> DB : Trừ tồn kho, đổi trạng thái\n"Đang chuẩn bị", lưu lịch sử
+    HT -> BEP : Chuyển đơn cần chuẩn bị
+    HT --> UI : Hiển thị "Đang chuẩn bị"
+
+    == 4. Chuẩn bị và giao món ==
+    BEP -> BEP : Chế biến món
+    BEP -> HT : Báo đã xong
+    HT -> NV : Thông báo món đã xong
+    NV -> NV : Mang món đến đúng máy
+    NV -> HT : Đối chiếu tên món, số lượng\nvà xác nhận "Đã giao"
+    HT -> DB : Cập nhật "Đã giao", lưu lịch sử
+    HT --> UI : Hiển thị "Đã giao"
+  else Nhân viên từ chối
+    NV -> HT : Từ chối đơn (kèm lý do)
+    HT -> DB : Đổi trạng thái "Từ chối", lưu lịch sử
+    HT --> UI : Hiển thị bị từ chối và lý do
+  end
+else Hết hàng
+  HT --> UI : Báo món hết hàng, yêu cầu chọn món khác
+end
+
+== 5. Thanh toán ==
+NV -> HT : Kết thúc phiên chơi của máy
+HT -> DB : Lấy tiền giờ và các đơn "Đã giao" của máy
+DB --> HT : Dữ liệu
+HT --> NV : Hóa đơn (tiền giờ + tiền đồ ăn)
+NV -> HT : Xác nhận đã thu tiền
+HT -> DB : Lưu hóa đơn, đơn chuyển "Đã thanh toán"
+HT --> NV : Hoàn tất
+@enduml

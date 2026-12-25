@@ -1,0 +1,30 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+left to right direction
+
+actor "Nhân viên Bếp / Pha chế" as NV
+actor "Quản trị viên / Chủ quán" as QT
+
+rectangle "HỆ THỐNG QUẢN LÝ ĐẶT ĐỒ ĂN QUÁN NET" {
+  usecase "Tiếp nhận đơn hàng" as UC8
+  usecase "Chế biến & Chuẩn bị món" as UC9
+  usecase "Giao đồ đúng số máy trạm" as UC10
+  usecase "Cập nhật trạng thái đơn hàng\n(Đang làm / Đã giao)" as UC11
+  usecase "Xác nhận thanh toán tiền mặt" as UC12
+  usecase "Quản lý thực đơn\n(Món ăn, Giá, Khuyến mãi)" as UC13
+  usecase "Quản lý nguyên liệu & Tồn kho" as UC14
+  usecase "Xem thống kê doanh thu & Báo cáo" as UC15
+  usecase "Quản lý tài khoản nhân viên" as UC16
+}
+
+NV --> UC8
+NV --> UC9
+NV --> UC10
+NV --> UC11
+NV --> UC12
+QT --> UC13
+QT --> UC14
+QT --> UC15
+QT --> UC16
+@enduml

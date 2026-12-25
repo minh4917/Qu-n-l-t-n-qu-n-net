@@ -1,0 +1,209 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam linetype ortho
+hide circle
+
+entity "KHU VỰC" as KhuVuc {
+  * MaKhu : varchar(10) <<PK>>
+  --
+  TenKhu : nvarchar(50)
+  DonGiaGio : decimal
+}
+
+entity "MÁY TRẠM" as MayTram {
+  * MaMay : varchar(10) <<PK>>
+  --
+  TenMay : nvarchar(50)
+  MaKhu : varchar(10) <<FK>>
+  CauHinh : nvarchar(200)
+  TrangThai : nvarchar(20)
+}
+
+entity "KHÁCH HÀNG" as KhachHang {
+  * MaKH : varchar(10) <<PK>>
+  --
+  HoTen : nvarchar(100)
+  SoDienThoai : varchar(15)
+  NgaySinh : date
+  SoDu : decimal
+  HangHoiVien : nvarchar(20)
+}
+
+entity "PHIÊN CHƠI" as PhienChoi {
+  * MaPhien : int <<PK>>
+  --
+  MaKH : varchar(10) <<FK>>
+  MaMay : varchar(10) <<FK>>
+  GioBatDau : datetime2
+  GioKetThuc : datetime2
+  TienGio : decimal
+  TrangThai : nvarchar(20)
+}
+
+entity "DANH MỤC MÓN" as DanhMucMon {
+  * MaDM : varchar(10) <<PK>>
+  --
+  TenDM : nvarchar(50)
+}
+
+entity "MÓN (THỰC ĐƠN)" as Mon {
+  * MaMon : varchar(10) <<PK>>
+  --
+  TenMon : nvarchar(100)
+  MaDM : varchar(10) <<FK>>
+  DonViTinh : nvarchar(20)
+  DonGia : decimal
+  HinhAnh : nvarchar(255)
+  DangBan : bit
+}
+
+entity "KHO HÀNG" as KhoHang {
+  * MaMon : varchar(10) <<PK,FK>>
+  --
+  SoLuongTon : int
+  MucCanhBao : int
+}
+
+entity "NHÀ CUNG CẤP" as NhaCungCap {
+  * MaNCC : varchar(10) <<PK>>
+  --
+  TenNCC : nvarchar(100)
+  SoDienThoai : varchar(15)
+  DiaChi : nvarchar(200)
+}
+
+entity "PHIẾU NHẬP" as PhieuNhap {
+  * MaPN : int <<PK>>
+  --
+  NgayNhap : datetime2
+  MaNCC : varchar(10) <<FK>>
+  MaNV : varchar(10) <<FK>>
+  TongTien : decimal
+}
+
+entity "CHI TIẾT PHIẾU NHẬP" as ChiTietPhieuNhap {
+  * MaPN : int <<PK,FK>>
+  * MaMon : varchar(10) <<PK,FK>>
+  --
+  SoLuong : int
+  GiaNhap : decimal
+  ThanhTien : decimal
+}
+
+entity "ĐƠN GỌI MÓN" as DonGoiMon {
+  * MaDon : int <<PK>>
+  --
+  MaPhien : int <<FK>>
+  ThoiDiemDat : datetime2
+  TrangThai : nvarchar(20)
+  GhiChu : nvarchar(200)
+  TongTien : decimal
+}
+
+entity "CHI TIẾT ĐƠN" as ChiTietDon {
+  * MaDon : int <<PK,FK>>
+  * MaMon : varchar(10) <<PK,FK>>
+  --
+  SoLuong : int
+  DonGia : decimal
+  ThanhTien : decimal
+}
+
+entity "LỊCH SỬ TRẠNG THÁI ĐƠN" as LichSuTrangThaiDon {
+  * MaLS : int <<PK>>
+  --
+  MaDon : int <<FK>>
+  TrangThai : nvarchar(20)
+  ThoiDiem : datetime2
+  MaNV : varchar(10) <<FK>>
+  LyDo : nvarchar(200)
+}
+
+entity "HÓA ĐƠN" as HoaDon {
+  * MaHD : int <<PK>>
+  --
+  MaPhien : int <<FK>>
+  MaKH : varchar(10) <<FK>>
+  MaNV : varchar(10) <<FK>>
+  MaCa : int <<FK>>
+  NgayLap : datetime2
+  TienGio : decimal
+  TienDoAn : decimal
+  GiamTru : decimal
+  TongTien : decimal
+  PhuongThuc : nvarchar(30)
+}
+
+entity "CHI TIẾT HÓA ĐƠN" as ChiTietHoaDon {
+  * MaHD : int <<PK,FK>>
+  * STT : int <<PK>>
+  --
+  NoiDung : nvarchar(150)
+  SoLuong : decimal
+  DonGia : decimal
+  ThanhTien : decimal
+}
+
+entity "NHÂN VIÊN" as NhanVien {
+  * MaNV : varchar(10) <<PK>>
+  --
+  HoTen : nvarchar(100)
+  ChucVu : nvarchar(30)
+  SoDienThoai : varchar(15)
+  TrangThai : nvarchar(20)
+}
+
+entity "TÀI KHOẢN" as TaiKhoan {
+  * TenDangNhap : varchar(30) <<PK>>
+  --
+  MatKhauHash : varbinary(64)
+  VaiTro : nvarchar(30)
+  TrangThai : nvarchar(20)
+  MaNV : varchar(10) <<FK>>
+}
+
+entity "CA LÀM VIỆC" as CaLamViec {
+  * MaCa : int <<PK>>
+  --
+  MaNV : varchar(10) <<FK>>
+  NgayLam : date
+  TenCa : nvarchar(20)
+  TienDauCa : decimal
+  TienThuTrongCa : decimal
+  TienCuoiCa : decimal
+  ChenhLech : decimal
+}
+
+entity "NHẬT KÝ" as NhatKy {
+  * MaNK : int <<PK>>
+  --
+  NguoiThaoTac : nvarchar(100)
+  HanhDong : nvarchar(50)
+  DoiTuong : nvarchar(100)
+  NoiDung : nvarchar(300)
+  ThoiDiem : datetime2
+}
+
+KhuVuc ||--o{ MayTram : có
+MayTram ||--o{ PhienChoi : được dùng trong
+KhachHang ||--o{ PhienChoi : chơi
+PhienChoi ||--o{ DonGoiMon : phát sinh
+DonGoiMon ||--o{ ChiTietDon : gồm
+Mon ||--o{ ChiTietDon : được gọi
+DanhMucMon ||--o{ Mon : phân loại
+Mon ||--|| KhoHang : tồn kho
+DonGoiMon ||--o{ LichSuTrangThaiDon : có lịch sử
+NhanVien ||--o{ LichSuTrangThaiDon : xử lý
+PhienChoi ||--|| HoaDon : thanh toán
+KhachHang ||--o{ HoaDon : 
+NhanVien ||--o{ HoaDon : lập
+CaLamViec ||--o{ HoaDon : thu trong
+HoaDon ||--o{ ChiTietHoaDon : gồm
+NhaCungCap ||--o{ PhieuNhap : cung cấp
+NhanVien ||--o{ PhieuNhap : nhập
+PhieuNhap ||--o{ ChiTietPhieuNhap : gồm
+Mon ||--o{ ChiTietPhieuNhap : được nhập
+NhanVien ||--|| TaiKhoan : sở hữu
+NhanVien ||--o{ CaLamViec : phụ trách
+@enduml
